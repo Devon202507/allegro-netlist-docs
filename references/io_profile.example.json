@@ -1,0 +1,12 @@
+{
+  "project": "EXAMPLE-PROJECT_ControlBoard_V1.0",
+  "mcu_refs": ["U1"],
+  "controller_refs": ["U1", "U2"],
+  "connector_refs": ["J1", "J2", "J3", "J4"],
+  "reference_voltage_by_net": {
+    "+3V3": 3.3,
+    "+5V": 5.0,
+    "+12V": 12.0,
+    "+24V": 24.0
+  }
+}

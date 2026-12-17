@@ -1,0 +1,108 @@
+{
+  "components": {
+    "U10": {
+      "type": "digital isolator",
+      "channels": [
+        ["VI1", "VO1"],
+        ["VI2", "VO2"],
+        ["VI3", "VO3"],
+        ["VI4", "VO4"]
+      ]
+    },
+    "U11": {
+      "type": "CAN transceiver",
+      "channels": [
+        ["TXD", "CANH"],
+        ["TXD", "CANL"],
+        ["RXD", "CANH"],
+        ["RXD", "CANL"]
+      ]
+    },
+    "U12": {
+      "type": "RS-232 transceiver",
+      "channels": [
+        ["T1IN", "T1OUT"],
+        ["R1IN", "R1OUT"],
+        ["T2IN", "T2OUT"],
+        ["R2IN", "R2OUT"]
+      ]
+    },
+    "U13": {
+      "type": "RS-485 transceiver",
+      "channels": [
+        ["DI", "A"],
+        ["DI", "B"],
+        ["RO", "A"],
+        ["RO", "B"]
+      ]
+    },
+    "L1": {
+      "type": "common-mode choke",
+      "channels": [
+        ["1", "4"],
+        ["2", "3"]
+      ]
+    },
+    "U20": {
+      "type": "quad optocoupler",
+      "channels": [
+        ["1", "16"],
+        ["3", "14"],
+        ["5", "12"],
+        ["7", "10"]
+      ]
+    }
+  },
+  "selections": {
+    "J2_protocol": {
+      "name": "J2 通信接口 CAN / RS-232 二选一",
+      "options": [
+        {
+          "name": "CAN",
+          "required_populated": ["R20", "R21"],
+          "expected_not_populated": ["R22", "R23", "R24"],
+          "mapping": "J2.4/J2.6 ↔ U1.PB6/U1.PB5",
+          "implementation": "0R 选焊 R20/R21 接入 L1 共模电感和 U11 CAN 收发器，再经 U10 隔离到 MCU_CAN_TX/RX"
+        },
+        {
+          "name": "RS-232",
+          "required_populated": ["R22", "R23", "R24"],
+          "expected_not_populated": ["R20", "R21"],
+          "mapping": "J2.4/J2.6 ↔ U1.PB10/U1.PB11",
+          "implementation": "选焊 R22/R23/R24，J2 信号接入 U12 RS-232 收发器，再经 U10 隔离到 MCU_UART_TX/RX"
+        }
+      ]
+    }
+  },
+  "exclude_nets": [
+    "DI_COM1",
+    "DI_COM2",
+    "DO_COM1"
+  ],
+  "no_map_pins": [
+    ["J3", "9"],
+    ["J4", "25"]
+  ],
+  "group_mappings": {
+    "J3.7,J3.8": "经 U20 四通道光耦 → DI_1/DI_2 → U1.PA5/PA6",
+    "J3.16,J3.18,J3.19,J3.20": "经 PNP 高边驱动 → 反相器 → 控制器（DO_1/DO_2）"
+  },
+  "power_only_pins": [
+    ["J1", "4"]
+  ],
+  "signal_types": {
+    "CAN_H": "CAN-H",
+    "CAN_L": "CAN-L",
+    "DI_1": "DI-光耦隔离输入 1",
+    "DI_2": "DI-光耦隔离输入 2",
+    "DO_1_A": "DO-继电器干接点 A",
+    "RS232_TXD": "RS232-TX",
+    "RS232_RXD": "RS232-RX",
+    "NTC+": "AI-电机温度+",
+    "NTC-": "AI-电机温度-",
+    "+VIN": "PWR 母线电源",
+    "+12V_OUT": "PWR 12V 对外输出",
+    "BRAKE+": "PWR 抱闸输出+",
+    "BRAKE-": "PWR 抱闸输出-"
+  }
+}
