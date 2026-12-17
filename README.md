@@ -41,6 +41,13 @@ New-Item -ItemType Junction `
   -Target "$env:USERPROFILE\.agents\skills\allegro-netlist-docs"
 ```
 
+本仓库附带 `link-skills.ps1`：把 `~/.agents/skills` 下所有 skill 一键同步链接到 Claude Code / WorkBuddy / CodeBuddy（Windows Junction，幂等，不会覆盖错误链接）。用法见脚本头部注释。
+
+```powershell
+pwsh -File link-skills.ps1            # 交互运行
+pwsh -File link-skills.ps1 -WithoutPause   # 自动化
+```
+
 ## 使用
 
 在工程目录下准备好 Allegro 导出文件和 `io_profile.json`，然后：
@@ -129,3 +136,4 @@ pip install openpyxl
 ## License
 
 MIT
+
