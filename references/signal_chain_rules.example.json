@@ -2,6 +2,7 @@
   "components": {
     "U10": {
       "type": "digital isolator",
+      "diagram_label": "数字隔离器",
       "channels": [
         ["VI1", "VO1"],
         ["VI2", "VO2"],
@@ -11,6 +12,7 @@
     },
     "U11": {
       "type": "CAN transceiver",
+      "diagram_label": "CAN 收发器",
       "channels": [
         ["TXD", "CANH"],
         ["TXD", "CANL"],
@@ -20,6 +22,7 @@
     },
     "U12": {
       "type": "RS-232 transceiver",
+      "diagram_label": "RS-232 收发器",
       "channels": [
         ["T1IN", "T1OUT"],
         ["R1IN", "R1OUT"],
@@ -29,6 +32,7 @@
     },
     "U13": {
       "type": "RS-485 transceiver",
+      "diagram_label": "RS-485 收发器",
       "channels": [
         ["DI", "A"],
         ["DI", "B"],
@@ -45,6 +49,7 @@
     },
     "U20": {
       "type": "quad optocoupler",
+      "diagram_label": "四通道光耦",
       "channels": [
         ["1", "16"],
         ["3", "14"],

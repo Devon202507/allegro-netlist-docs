@@ -1,4 +1,4 @@
 interface:
   display_name: "Allegro 网表与接口文档"
-  short_description: "解析 Allegro/OrCAD 网表与 BOM，生成管脚分配与接口文档"
-  default_prompt: "Use $allegro-netlist-docs to parse the Allegro netlist and BOM in this project and generate the MCU pin-assignment Excel and connector interface docs."
+  short_description: "解析 Allegro 网表，生成管脚表、接口文档和系统框图"
+  default_prompt: "Use $allegro-netlist-docs to parse the Allegro netlist and BOM in this project and generate the MCU pin-assignment Excel, connector interface docs, and function-only system block diagram."
