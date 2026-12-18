@@ -37,10 +37,11 @@ PROJECT_OVERRIDES = {}
 
 
 def load_overrides(project_dir: Path):
-    """Optional per-project overrides: module_of / description text / notes.
+    """Optional per-project overrides: module order, module_of / description / notes.
 
-    The generic rules below act as a fallback; a project supplies
-    `pin_descriptions.json` to override or extend them.
+    A project supplies `pin_descriptions.json` to override or extend the
+    generic rules. For a deliverable that follows the reference template,
+    provide this file and review every generated row.
     """
     global PROJECT_OVERRIDES
     path = project_dir / "pin_descriptions.json"
@@ -49,6 +50,7 @@ def load_overrides(project_dir: Path):
 
 
 def module_of(net: str) -> str:
+    """Functional module for a net. Project rules win; only universal fallbacks are built in."""
     n = (net or "").upper()
     custom = PROJECT_OVERRIDES.get("module_of", {})
     if net in custom:
@@ -56,8 +58,9 @@ def module_of(net: str) -> str:
     for token, mod in custom.get("__contains__", {}).items():
         if token.upper() in n:
             return mod
-    if "ETH" in n or "RMII" in n:
-        return "以太网 RMII"
+    if n in ("NC", ""):
+        return "未使用"
+    # Universal fallbacks only. Anything project-specific belongs in pin_descriptions.json.
     if "CAN" in n:
         return "CAN"
     if "485" in n or "RS485" in n:
@@ -70,32 +73,24 @@ def module_of(net: str) -> str:
         return "DI 数字量输入"
     if n.startswith(("DO", "DOUT")) or "_DO_" in n:
         return "DO 数字量输出"
-    if any(tok in n for tok in ("LED", "CTRL", "EN", "CHK", "DET")):
-        return "DO/GPIO 控制"
     if "I2C" in n or "MPU" in n:
         return "I2C/IMU"
     if "SPI" in n or "QSPI" in n:
         return "SPI"
     if "SWD" in n or "SWCLK" in n or n in ("NRST", "MCU_NRST", "BOOT0"):
         return "调试/系统"
-    if n in ("NC", ""):
-        return "未使用"
     return "GPIO/其他"
 
 
 def description_of(net: str, ref: str, part_data, chains) -> str:
     n = (net or "").upper()
     custom = PROJECT_OVERRIDES.get("description_of", {})
-    if net in custom:
-        targets = sorted({f"{c['connector']}.{c['connector_pin']}" for c in chains if c["mcu"] == ref and c["mcu_net"] == net})
-        suffix = f"；对应 {', '.join(targets)}" if targets else ""
-        return custom[net] + suffix
     conn = sorted({f"{c['connector']}.{c['connector_pin']}" for c in chains if c["mcu"] == ref and c["mcu_net"] == net})
     tail = f"；对应 {', '.join(conn)}" if conn else ""
+    if net in custom:
+        return custom[net] + tail
     if n in ("NC", ""):
         return "未连接"
-    if "ETH" in n or "RMII" in n:
-        return "以太网 RMII 接口" + tail
     if "CAN" in n:
         return "CAN 收发器接口" + tail
     if "485" in n or "RS485" in n:
@@ -125,11 +120,26 @@ def description_of(net: str, ref: str, part_data, chains) -> str:
     return net + tail
 
 
-
 MODULE_ORDER = [
     "电源/地", "时钟", "调试/系统", "以太网 RMII", "CAN", "RS-485", "UART/RS-232",
     "ADC 采样", "DI 数字量输入", "DO 数字量输出", "DO/GPIO 控制", "I2C/IMU", "SPI", "GPIO/其他", "未使用",
 ]
+
+
+def configured_module_order():
+    """Return the exact module order configured for the project.
+
+    When `module_order` is omitted, use the reference template's built-in
+    order. Unlisted modules are placed afterwards in physical-pin order.
+    """
+    order = PROJECT_OVERRIDES.get("module_order")
+    if order is None:
+        return MODULE_ORDER
+    if not isinstance(order, list) or not order or not all(isinstance(x, str) and x.strip() for x in order):
+        raise ValueError("pin_descriptions.json: module_order must be a non-empty list of module names")
+    if len(order) != len(set(order)):
+        raise ValueError("pin_descriptions.json: module_order contains duplicate module names")
+    return order
 
 
 def build_rows(ref: str, design, chains):
@@ -163,8 +173,10 @@ def build_rows(ref: str, design, chains):
             "desc": desc,
             "net": net,
         })
-    order = {name: i for i, name in enumerate(MODULE_ORDER)}
-    rows.sort(key=lambda r: (order.get(r["module"], 99), m.pin_sort_key(r["pin"])))
+    order_names = configured_module_order()
+    order = {name: i for i, name in enumerate(order_names)}
+    fallback_rank = len(order_names)
+    rows.sort(key=lambda r: (order.get(r["module"], fallback_rank), m.pin_sort_key(r["pin"])))
     return rows
 
 

@@ -19,7 +19,7 @@
 |---|---|
 | `output/MCU_Pin_Hardware.md` | 按 MCU 引脚列功能、电平、电路原理、计算公式 |
 | `output/Connector_Electrical_Interface.md` | 按连接器位号 + Pin 列电气类型、极性与接线说明 |
-| `output/<项目名>_MCU_Pin_Assignment.xlsx` | 参考表风格管脚表：宋体 11、表头加粗、细边框、按模块合并、冻结窗格、自动筛选、A4 横向适宽 |
+| `output/<项目名>_MCU_Pin_Assignment.xlsx` | 固定模板管脚表：MCU 管脚表 + 连接器映射 + 说明，严格按 `references/template-format.md` 生成 |
 
 核心能力是**信号链追踪**：从一个连接器引脚出发，穿过阻容、隔离器、收发器，一直追到 MCU 引脚，中间路径不进最终表格。
 
@@ -67,7 +67,7 @@ project_dir/
 ├── BOM.xlsx              # 可选
 ├── io_profile.json       # 从 references/io_profile.example.json 复制修改
 ├── signal_chain_rules.json   # 可选，从 references/signal_chain_rules.example.json 复制
-└── pin_descriptions.json     # 可选，从 references/pin_descriptions.example.json 复制
+└── pin_descriptions.json     # 正式交付应配置，从 references/pin_descriptions.example.json 复制
 ```
 
 `io_profile.json` 至少要填 `mcu_refs` 和 `connector_refs`：
@@ -94,7 +94,16 @@ project_dir/
 - `signal_types` — 网络名 → 端口电气类型，直接决定接口文档的「端口电气类型」列。
 - `connector_notes` — 未映射引脚的项目说明，支持 `by_pin` / `by_ref` / `by_net`。
 
-`pin_descriptions.json` 三个键：`module_of`（网络 → 功能模块，支持 `__contains__` 模糊匹配）、`description_of`（网络 → 一句电路描述）、`notes`（待确认项）。
+`pin_descriptions.json` 四个键：`module_order`（功能模块顺序）、`module_of`（网络 → 功能模块，支持 `__contains__` 模糊匹配）、`description_of`（网络 → 一句电路描述）、`notes`（待确认项）。缺少该文件时脚本只能生成通用预览；正式交付必须补齐项目模块、描述和待确认项。
+
+## Excel 固定模板
+
+Excel 不是自由排版，必须严格按 [`references/template-format.md`](references/template-format.md) 生成：
+
+- 工作表顺序固定：每个 MCU 位号一张管脚表，随后是 `连接器映射`、`说明`。
+- MCU 表固定 6 列 `PORT / PIN / 功能模块 / 描述 / 网络名 / 引脚号`；连接器映射固定 7 列；说明页固定 2 列。
+- 功能模块可用 `pin_descriptions.json` 的 `module_order` 明确排序；未列出的模块排在最后，按物理引脚号排序。
+- 字体、表头颜色、边框、列宽、行高、连续模块合并、冻结窗格、自动筛选和 A4 横向打印参数均由脚本固定。
 
 ## 设计原则
 
@@ -115,7 +124,8 @@ allegro-netlist-docs/
 └── references/
     ├── io_profile.example.json
     ├── signal_chain_rules.example.json
-    └── pin_descriptions.example.json
+    ├── pin_descriptions.example.json
+    └── template-format.md
 ```
 
 ## 依赖

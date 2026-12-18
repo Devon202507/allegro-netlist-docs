@@ -15,12 +15,13 @@ description: Parse Cadence Allegro/OrCAD pstx netlists (pstxnet.dat / pstxprt.da
 | `scripts/export_pin_excel.py` | 生成管脚分配 Excel（PORT/PIN/功能模块/描述 + 网络名 + 连接器映射） |
 | `references/io_profile.example.json` | 项目配置模板：MCU/连接器位号、参考电压 |
 | `references/signal_chain_rules.example.json` | 显式信号链规则模板：器件通道、选焊路径、人工分组、排除网络 |
-| `references/pin_descriptions.example.json` | 项目特定管脚描述/模块归属/待确认项模板（可选，缺失时用通用规则） |
+| `references/pin_descriptions.example.json` | 交付级管脚表配置模板：模块顺序、功能模块、描述、待确认项 |
+| `references/template-format.md` | 必须遵守的 Excel 固定模板规格：工作表、列、样式、合并、筛选和打印参数 |
 
 ## 工作流
 
 1. **探查**：列出工程目录下的 `pstxnet.dat`、`pstxprt.dat`、`pstxchip.dat`、BOM（xlsx/csv）、原理图 PDF。确认 BOM 列名（RefDes/Part Number/Value/Populate 或 DNP/DNI）后开工；`.brd` 二进制不可解析，需要时请用户从 Allegro `Tools -> Reports` 导出 Net/Pin/Component 报告。
-2. **配置**：在工程目录建 `io_profile.json`（复制模板并改 `mcu_refs`、`connector_refs`、`reference_voltage_by_net`）。BOM 值与网表值冲突时以 BOM 为准。
+2. **配置**：在工程目录建 `io_profile.json`（复制模板并改 `mcu_refs`、`connector_refs`、`reference_voltage_by_net`），并复制 `pin_descriptions.example.json` 为 `pin_descriptions.json`，补齐 `module_order`、`module_of`、`description_of`、`notes`。BOM 值与网表值冲突时以 BOM 为准。生成正式 Excel 前必须完整阅读 `references/template-format.md`。
 3. **运行**：
    ```powershell
    python -X utf8 <skill>\scripts\parse_allegro_io.py <project_dir>
@@ -29,7 +30,7 @@ description: Parse Cadence Allegro/OrCAD pstx netlists (pstxnet.dat / pstxprt.da
    可选参数：`--profile`、`--mcu-refs U12,U14`、`--connector-refs J1,J2`、`--bom`、`--netlist-dir`、`--output-dir`。
 4. **审查未映射引脚**：打开 `output/signal_chains.json` 与 Markdown 中的"待确认"项，逐条对照原理图判断是漏配、选焊分支还是确实不相关。
 5. **补规则**：把确认的通道关系写入 `signal_chain_rules.json`（见下节），重跑，直到关键映射齐全、无跨差分对误连。
-6. **出交付物**：Markdown 两份 + Excel 管脚表；对 Excel 渲染成 PDF/PNG 目视检查版式。
+6. **出交付物**：Markdown 两份 + Excel 管脚表。Excel 必须严格按 `references/template-format.md` 生成，不得临时改列、合并、样式或工作表结构；渲染成 PDF/PNG 后目视复检。
 
 ## 关键经验（踩过的坑）
 
@@ -55,13 +56,20 @@ description: Parse Cadence Allegro/OrCAD pstx netlists (pstxnet.dat / pstxprt.da
 - `connector_notes`（可选）：未映射连接器引脚的项目说明，支持 `by_pin`（`"J1.5"` 精确）、`by_ref`（整连接器）、`by_net`（网络名子串）三种写法；没有命中时走通用兜底逻辑。
 - `signal_types`（可选）：网络名 → 端口电气类型，直接决定接口文档的"端口电气类型"列（如 `CAN_H_O: CAN-H`、`DIN1: DI-光耦隔离输入 1`）。支持 `"前缀*"` 通配。电源/地/电机输出必须在这里显式声明，否则通用规则会把 `+VIN` 误判成 DI。
 
-`pin_descriptions.json`（可选）三个键：`module_of`（网络→功能模块，支持 `__contains__` 模糊匹配）、`description_of`（网络→一句电路描述，会自动追加对应的连接器引脚）、`notes`（写入"说明"页的待确认项）。没有这个文件时脚本回退到内置的通用规则。
+`pin_descriptions.json` 四个键：
+
+- `module_order`（推荐）：功能模块的完整顺序数组。交付级的模块顺序由项目配置明确给出；未列入的模块排在最后并按物理引脚号排序。
+- `module_of`（正式交付必需）：网络→功能模块，支持精确网络名和 `__contains__` 子串匹配。
+- `description_of`（正式交付必需）：网络→一句电路描述；脚本会自动追加对应的连接器位置，不要重复写。
+- `notes`（推荐）：写入"说明"页的待确认项。
+
+脚本缺少该文件时仍能生成预览表，但内置通用规则只能作为初稿，不能当作已按项目模板确认的正式交付表。
 
 ## 交付物与检查
 
 - `output/MCU_Pin_Hardware.md`：按 MCU 引脚列功能、电平、电路原理、计算公式代入（分压比、RC 截止频率、采样电阻与放大倍数）。
 - `output/Connector_Electrical_Interface.md`：按连接器位号 + Pin 顺序列电气类型、极性与接线说明。
-- `output/<项目名>_MCU_Pin_Assignment.xlsx`：参考表风格，宋体 11、表头加粗、细边框、按模块合并、冻结窗格、自动筛选、A4 横向适宽、重复标题行。MCU sheet 由 `io_profile.json` 的 `mcu_refs` 决定，"电路摘要"列优先取 `group_mappings`，其次取 `components` 里的 `type`，不再依赖位号硬编码。
+- `output/<项目名>_MCU_Pin_Assignment.xlsx`：必须按 `references/template-format.md` 生成。工作表顺序固定为“每个 MCU 位号一张表 → 连接器映射 → 说明”；MCU 表固定 6 列，连接器映射固定 7 列，按功能模块顺序分组，表头填充 `D9E1F2`，宋体 11、表头加粗、细黑边框、连续模块合并、冻结窗格、自动筛选、A4 横向适宽、重复第 2 行标题。MCU sheet 由 `io_profile.json` 的 `mcu_refs` 决定，"电路摘要"列优先取 `group_mappings`，其次取 `components` 里的 `type`，不依赖位号硬编码。
 - 交付前用 WPS/Excel COM 把 xlsx 转 PDF 再转 PNG 目视核对版式；Markdown 中的【待确认】与【需人工复核】条目必须在回复里汇总。
 
 ## 防幻觉纪律
