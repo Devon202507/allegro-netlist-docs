@@ -358,18 +358,7 @@ def main():
     write_notes(wb, design, chains)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     wb.save(OUT)
-    from export_system_diagram import export_system_diagram
-
-    diagram = export_system_diagram(
-        project,
-        OUT.parent,
-        design=design,
-        chains=chains,
-        module_resolver=module_of,
-        module_order=configured_module_order(),
-    )
     print(f"saved: {OUT}")
-    print(f"saved: {diagram}")
 
 
 if __name__ == "__main__":

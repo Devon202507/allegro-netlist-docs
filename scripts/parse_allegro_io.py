@@ -17,7 +17,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
-import openpyxl
 
 
 MCU_RE = re.compile(r"^U\d+$", re.I)
@@ -202,6 +201,7 @@ def parse_pstxnet(path: Path):
 
 
 def load_bom(path: Path):
+    import openpyxl
     workbook = openpyxl.load_workbook(path, data_only=True, read_only=True)
     sheet = workbook[workbook.sheetnames[0]]
     rows = sheet.iter_rows(values_only=True)
@@ -292,7 +292,8 @@ class DesignData:
             return netlist_dir.resolve()
         candidates = [project_dir / "allegro", project_dir]
         for candidate in candidates:
-            if all((candidate / name).is_file() for name in ("pstxchip.dat", "pstxprt.dat", "pstxnet.dat")):
+            if (any((candidate / name).is_file() for name in ("pstxchip.dat", "pstchip.dat"))
+                    and all((candidate / name).is_file() for name in ("pstxprt.dat", "pstxnet.dat"))):
                 return candidate.resolve()
         return candidates[0]
 

@@ -1,0 +1,202 @@
+{
+  "project": "PCB-00468 PwrCtrlV3 PwrBrd V2.2",
+  "title": "电源板 MCU 功能架构图",
+  "mcu": "U17",
+  "subtitle": "48 引脚 · +3V3_S · Y1 8 MHz · BOOT0 下拉",
+  "groups": [
+    {
+      "direction": "both",
+      "function": "UART1 · TX / RX",
+      "pins": {
+        "30": "PRI_UART1_TX",
+        "31": "PRI_UART1_RX"
+      },
+      "device": "副板通信·J2",
+      "lines": [
+        "U18 数字隔离，UART",
+        "TX → J2.20 SEC_UART_RX",
+        "RX ← J2.19 SEC_UART_TX"
+      ],
+      "endpoints": {
+        "J2.20": "SEC_UART_RX",
+        "J2.19": "SEC_UART_TX"
+      }
+    },
+    {
+      "direction": "both",
+      "function": "UART2 · TX / RX",
+      "pins": {
+        "12": "PRI_UART2_TX",
+        "13": "PRI_UART2_RX"
+      },
+      "device": "电池通信·U114",
+      "lines": [
+        "U111 隔离，U19 通道 1 转 RS-232",
+        "TX → U114.10 BAT_RS232_RX",
+        "RX ← U114.8 BAT_RS232_TX"
+      ],
+      "endpoints": {
+        "U114.10": "BAT_RS232_RX",
+        "U114.8": "BAT_RS232_TX"
+      }
+    },
+    {
+      "direction": "both",
+      "function": "UART3 · TX / RX",
+      "pins": {
+        "21": "PRI_UART3_TX",
+        "22": "PRI_UART3_RX"
+      },
+      "device": "充电器通信·J3",
+      "lines": [
+        "U111 隔离，U19 通道 2 转 RS-232",
+        "TX → J3.4 CH_RS232_TX",
+        "RX ← J3.6 CH_RS232_RX"
+      ],
+      "endpoints": {
+        "J3.4": "CH_RS232_TX",
+        "J3.6": "CH_RS232_RX"
+      }
+    },
+    {
+      "direction": "in",
+      "function": "ADC 输入",
+      "pins": {
+        "16": "V_DRV_ADC",
+        "17": "PRI_BAT_ADC",
+        "18": "V_CHG_ADC",
+        "19": "PRI_12V_ADC"
+      },
+      "device": "电压采样",
+      "lines": [
+        "PA6 驱动母线，PA7 电池电压",
+        "PB0 充电输入，PB1 板内 12 V",
+        "前三路还原倍数 ×21.1，PB1 ×6"
+      ]
+    },
+    {
+      "direction": "in",
+      "function": "GPIO 输入",
+      "pins": {
+        "11": "PWR_BTN"
+      },
+      "device": "电源按键·J16.5",
+      "lines": [
+        "U15 至 PA1 的 R42 标为 NOP",
+        "需核实装配状态"
+      ],
+      "endpoints": {
+        "J16.5": "PRI_STA_SW+"
+      },
+      "uncertain": true
+    },
+    {
+      "direction": "in",
+      "function": "GPIO 输入",
+      "pins": {
+        "41": "PRI_DRV_ON_CHK"
+      },
+      "device": "驱动继电器状态",
+      "lines": [
+        "检测 U5 线圈低端，不能确认触点闭合"
+      ]
+    },
+    {
+      "direction": "both",
+      "function": "SWD / 复位",
+      "pins": {
+        "34": "PRI_SWDIO",
+        "37": "PRI_SWCLK",
+        "7": "PRI_NRST"
+      },
+      "device": "下载与调试·J13",
+      "lines": [
+        "4 脚 SWDIO，3 脚 SWCLK，2 脚复位"
+      ],
+      "endpoints": {
+        "J13.4": "PRI_SWDIO",
+        "J13.3": "PRI_SWCLK",
+        "J13.2": "PRI_NRST"
+      }
+    },
+    {
+      "direction": "out",
+      "function": "GPIO 输出",
+      "pins": {
+        "25": "SEC_PWR_EN"
+      },
+      "device": "副侧供电使能",
+      "lines": [
+        "SEC_PWR_EN",
+        "Q40 控制 U83 的 2 脚"
+      ]
+    },
+    {
+      "direction": "out",
+      "function": "GPIO 输出",
+      "pins": {
+        "26": "PRI_SYS_RELAY_CTRL"
+      },
+      "device": "系统继电器",
+      "lines": [
+        "PRI_SYS_RELAY_CTRL",
+        "Q2 驱动 U3 线圈"
+      ]
+    },
+    {
+      "direction": "out",
+      "function": "GPIO 输出",
+      "pins": {
+        "27": "PRI_SYS_PWR_EN"
+      },
+      "device": "系统电源开关",
+      "lines": [
+        "PRI_SYS_PWR_EN",
+        "U112 光耦控制 Q31 / Q32"
+      ]
+    },
+    {
+      "direction": "out",
+      "function": "GPIO 输出",
+      "pins": {
+        "45": "PRI_PWR_KEEP_CTRL"
+      },
+      "device": "电池开关保持",
+      "lines": [
+        "PRI_PWR_KEEP_CTRL",
+        "U16 跨接 BAT_SW+ 与 BAT_SW−"
+      ]
+    },
+    {
+      "direction": "out",
+      "function": "GPIO 输出",
+      "pins": {
+        "10": "PRI_SYS_LED"
+      },
+      "device": "外部电源指示灯",
+      "lines": [
+        "PRI_SYS_LED",
+        "Q19、Q18 输出至 J16.6"
+      ],
+      "endpoints": {
+        "J16.6": "PWR_LED+"
+      }
+    },
+    {
+      "direction": "out",
+      "function": "GPIO 输出",
+      "pins": {
+        "43": "PRI_SYSRUN_LED"
+      },
+      "device": "板载运行灯",
+      "lines": [
+        "PRI_SYSRUN_LED",
+        "R65 驱动 D17"
+      ]
+    }
+  ],
+  "notes": [
+    "接口边界    J16 与 J2 间的 RS-485、急停、防撞条、抱闸及静音信号为同网直通，未接 U17。",
+    "联调复核    J2 对端板名、波特率、帧格式与使能极性待确认。电池和充电器端的 TX/RX 命名视角不同。"
+  ]
+}
